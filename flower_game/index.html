@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>A Flower For You</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="A tiny interactive love story about Androe & Loraine">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="stage">
+
+  <!-- ============ START SCREEN ============ -->
+  <section class="screen active" id="start-screen" aria-label="Start screen">
+    <div class="petal-field" id="petal-field" aria-hidden="true"></div>
+    <div class="start-card">
+      <p class="game-title">A Flower For You</p>
+      <p class="game-subtitle">a tiny story about Androe &amp; Loraine</p>
+      <label class="visually-hidden" for="name-input">Your name</label>
+      <input type="text" id="name-input" placeholder="What's your name?" maxlength="20" autocomplete="off">
+      <button id="start-btn" type="button">Begin&nbsp;▸</button>
+      <p class="hint">turn your sound on 🎵</p>
+    </div>
+  </section>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <section class="screen" id="game-screen" aria-label="Story scene">
+    <img id="bg-img" src="assets/images/background.jpg" alt="A quiet path near an old fence at sunset">
+
+    <button id="mute-btn" type="button" title="Mute music" aria-label="Toggle music">🔊</button>
+
+    <!-- Characters -->
+    <div class="sprite-wrap" id="boy-wrap">
+      <img id="boy" class="sprite" src="assets/images/androe.png" alt="Androe">
+    </div>
+
+    <div class="sprite-wrap" id="girl-wrap">
+      <img id="girl" class="sprite" src="assets/images/loraine.png" alt="Loraine">
+      <!-- eyelid overlay used to fake a natural blink -->
+      <span class="blink-lid" id="girl-blink" aria-hidden="true"></span>
+    </div>
+
+    <!-- Flower prop, travels between the characters' hands -->
+    <div class="flower-prop" id="flower-prop" aria-hidden="true">🌸</div>
+
+    <!-- Dialogue box -->
+    <div id="dialogue-box" role="dialog" aria-live="polite" tabindex="0">
+      <div id="speaker-name"></div>
+      <div id="dialogue-text"></div>
+      <div id="continue-hint">tap to continue ▸</div>
+    </div>
+  </section>
+
+  <!-- ============ END SCREEN ============ -->
+  <section class="screen" id="end-screen" aria-label="End screen">
+    <div class="end-emoji" aria-hidden="true">🌸💕</div>
+    <p class="end-title" id="end-title">The End</p>
+    <p class="end-text" id="end-text"></p>
+    <button id="replay-btn" type="button">Watch again</button>
+  </section>
+
+  <div class="fade-black" id="fader" aria-hidden="true"></div>
+</div>
+
+<script src="js/story.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

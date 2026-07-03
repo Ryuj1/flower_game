@@ -1,0 +1,433 @@
+/* =====================================================================
+   A Flower For You — stylesheet
+   Sections: 1. Reset & tokens  2. Stage/layout  3. Start screen
+             4. Game screen & characters  5. Blink effect  6. Flower prop
+             7. Dialogue box  8. End screen  9. Shared UI  10. Responsive
+   ===================================================================== */
+
+/* ---------- 1. Reset & design tokens ---------- */
+:root{
+  --pink: #e88ea8;
+  --pink-dark: #c96b88;
+  --cream: #fff7ee;
+  --brown: #6b4a3a;
+  --text-body: #553c33;
+
+  --stage-max-w: 900px;
+  --stage-max-h: 600px;
+  --radius-lg: clamp(0px, 2vw, 14px);
+}
+
+*,
+*::before,
+*::after{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body{
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  height: 100dvh;
+  font-family: 'Poppins', sans-serif;
+  background: #2b1f1a;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.visually-hidden{
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+button{ font-family: inherit; }
+
+/* ---------- 2. Stage / responsive layout ---------- */
+#stage{
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  width: 100dvw;
+  height: 100dvh;
+  max-width: var(--stage-max-w);
+  max-height: var(--stage-max-h);
+  aspect-ratio: 3 / 2;
+  margin: auto;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+  background: #000;
+}
+
+/* On small screens the stage becomes the full viewport (no letterboxing) */
+@media (max-width: 900px){
+  #stage{
+    width: 100vw;
+    height: 100vh;
+    width: 100dvw;
+    height: 100dvh;
+    max-width: 100vw;
+    max-height: 100dvh;
+    aspect-ratio: auto;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+.screen{
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .8s ease;
+}
+.screen.active{ opacity: 1; pointer-events: auto; }
+
+/* ---------- 3. Start screen ---------- */
+#start-screen{
+  background: linear-gradient(180deg, #ffe3ee 0%, #ffd0e0 40%, #f7b8cf 100%);
+  flex-direction: column;
+}
+
+.petal-field{
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.petal{
+  position: absolute;
+  top: -40px;
+  font-size: clamp(14px, 2.6vw, 26px);
+  animation: fall linear infinite;
+  opacity: .85;
+  will-change: transform;
+}
+@keyframes fall{
+  0%   { transform: translateY(-40px) rotate(0deg); }
+  100% { transform: translateY(120vh) rotate(360deg); }
+}
+
+.start-card{
+  background: rgba(255, 255, 255, .78);
+  backdrop-filter: blur(6px);
+  border: 2px solid #fff;
+  border-radius: 24px;
+  padding: clamp(22px, 4vw, 36px) clamp(20px, 5vw, 40px);
+  text-align: center;
+  max-width: 400px;
+  width: 88%;
+  box-shadow: 0 10px 30px rgba(180, 90, 120, .25);
+  z-index: 2;
+  animation: card-in .7s cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes card-in{
+  from{ opacity: 0; transform: translateY(18px) scale(.97); }
+  to  { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.game-title{
+  font-family: 'Caveat', cursive;
+  font-size: clamp(34px, 8vw, 52px);
+  color: var(--pink-dark);
+  margin: 0 0 4px;
+  line-height: 1;
+}
+
+.game-subtitle{
+  font-size: clamp(11px, 2.4vw, 13px);
+  color: #8a5a68;
+  margin: 0 0 22px;
+  letter-spacing: .5px;
+}
+
+#name-input{
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1.5px solid #f2b8c9;
+  background: #fffaf9;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px; /* keep >=16px to avoid iOS zoom */
+  color: var(--brown);
+  outline: none;
+  text-align: center;
+  margin-bottom: 16px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+#name-input:focus{
+  border-color: var(--pink-dark);
+  box-shadow: 0 0 0 3px rgba(201, 107, 136, .18);
+}
+
+#start-btn{
+  background: var(--pink-dark);
+  color: #fff;
+  border: none;
+  padding: 12px 34px;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(201, 107, 136, .4);
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+#start-btn:hover   { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(201, 107, 136, .5); }
+#start-btn:active  { transform: translateY(0) scale(.97); }
+#start-btn:disabled{ opacity: .5; cursor: not-allowed; }
+
+.hint{
+  margin-top: 14px;
+  font-size: 11.5px;
+  color: #a8788a;
+}
+
+/* ---------- 4. Game screen & characters ---------- */
+#game-screen{ background-size: cover; background-position: center; }
+
+#bg-img{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(.97);
+}
+
+.sprite-wrap{
+  position: absolute;
+  bottom: 14%;
+  pointer-events: none;
+}
+
+.sprite{
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 60vw;
+  image-rendering: auto;
+  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .25));
+}
+
+/* Loraine */
+#girl-wrap{
+  right: -40%;
+  height: 50%;
+  aspect-ratio: 380 / 488;
+  max-width: 55vw;
+  transition: right 1.4s cubic-bezier(.4, 0, .2, 1);
+}
+#girl-wrap.enter{ right: 14%; }
+#girl{ animation: idle-bob 3s ease-in-out infinite; animation-delay: .3s; }
+
+/* Androe */
+#boy-wrap{
+  left: 16%;
+  height: 34%;
+  aspect-ratio: 1 / 1;
+  max-width: 40vw;
+}
+#boy{
+  image-rendering: pixelated;
+  animation: idle-bob 2.2s ease-in-out infinite;
+}
+
+@keyframes idle-bob{
+  0%, 100%{ transform: translateY(0); }
+  50%     { transform: translateY(-6px); }
+}
+
+@media (max-width: 520px) and (orientation: portrait){
+  .sprite{ max-width: 50vw; }
+  #girl-wrap{ height: 38%; max-width: 48vw; }
+  #boy-wrap { height: 26%; max-width: 34vw; }
+}
+
+/* ---------- 5. Blink effect (girl) ---------- */
+/* A small eyelid-colored ellipse sits over the eyes and briefly
+   scales down to 0 height to mimic a natural blink. It stays
+   invisible (scaleY 0) the rest of the time. */
+.blink-lid{
+  position: absolute;
+  left: 31%;
+  top: 10.6%;
+  width: 25%;
+  height: 6.4%;
+  background: #f7f2d5;
+  border-radius: 50%;
+  transform: scaleY(0);
+  transform-origin: center;
+  pointer-events: none;
+}
+.blink-lid.blinking{
+  animation: eye-blink .22s ease-in-out;
+}
+@keyframes eye-blink{
+  0%   { transform: scaleY(0); }
+  40%  { transform: scaleY(1); }
+  60%  { transform: scaleY(1); }
+  100% { transform: scaleY(0); }
+}
+
+/* ---------- 6. Flower prop ---------- */
+.flower-prop{
+  position: absolute;
+  font-size: clamp(20px, 4.4vw, 34px);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.6) rotate(-12deg);
+  transition: opacity .5s ease, left 1s cubic-bezier(.4, 0, .2, 1), top 1s cubic-bezier(.4, 0, .2, 1), transform 1s cubic-bezier(.4, 0, .2, 1);
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .25));
+}
+.flower-prop.show{
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1) rotate(0deg);
+}
+/* gentle sparkle/blink once the flower has been revealed */
+.flower-prop.show{ animation: flower-pulse 1.8s ease-in-out infinite; }
+@keyframes flower-pulse{
+  0%, 100%{ filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)) brightness(1); }
+  50%     { filter: drop-shadow(0 4px 10px rgba(255,210,225,.65)) brightness(1.18); }
+}
+
+.heart{
+  position: absolute;
+  font-size: clamp(16px, 3.6vw, 22px);
+  opacity: 0;
+  pointer-events: none;
+  animation: floatheart 2.4s ease-out forwards;
+  z-index: 6;
+}
+@keyframes floatheart{
+  0%  { opacity: 0; transform: translateY(0) scale(.6); }
+  15% { opacity: 1; }
+  100%{ opacity: 0; transform: translateY(-120px) scale(1.1); }
+}
+
+/* ---------- 7. Dialogue box ---------- */
+#dialogue-box{
+  position: absolute;
+  left: 4%; right: 4%; bottom: 4%;
+  background: rgba(255, 250, 246, .95);
+  border: 2px solid #f0c9d4;
+  border-radius: 18px;
+  padding: 16px 20px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  min-height: 90px;
+  cursor: pointer;
+  z-index: 10;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+#dialogue-box.show{ opacity: 1; transform: translateY(0); }
+
+#speaker-name{
+  display: inline-block;
+  font-family: 'Caveat', cursive;
+  font-size: clamp(19px, 4vw, 24px);
+  font-weight: 700;
+  color: var(--pink-dark);
+  margin-bottom: 4px;
+}
+#speaker-name.name-androe{ color: #4d7ea8; }
+
+#dialogue-text{
+  font-size: clamp(13px, 2.6vw, 14.5px);
+  line-height: 1.55;
+  color: var(--text-body);
+  min-height: 44px;
+}
+
+@media (max-width: 420px){
+  #dialogue-box{ padding: 12px 14px; min-height: 80px; }
+}
+
+#continue-hint{
+  position: absolute;
+  right: 16px; bottom: 10px;
+  font-size: 11px;
+  color: #b98a97;
+  animation: blink-hint 1.4s infinite;
+}
+@keyframes blink-hint{ 0%, 100%{ opacity: .3; } 50%{ opacity: 1; } }
+
+/* ---------- 8. End screen ---------- */
+#end-screen{
+  background: linear-gradient(180deg, #fff0f5 0%, #ffe1ec 100%);
+  flex-direction: column;
+}
+.end-emoji{ font-size: clamp(40px, 9vw, 56px); margin-bottom: 6px; }
+.end-title{
+  font-family: 'Caveat', cursive;
+  font-size: clamp(32px, 8vw, 42px);
+  color: var(--pink-dark);
+  margin: 0 0 8px;
+}
+.end-text{
+  font-size: clamp(12.5px, 2.8vw, 14px);
+  color: #7a5561;
+  max-width: 340px;
+  text-align: center;
+  margin: 0 0 24px;
+  line-height: 1.6;
+  padding: 0 12px;
+}
+#replay-btn{
+  background: transparent;
+  color: var(--pink-dark);
+  border: 1.5px solid var(--pink-dark);
+  padding: 10px 28px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+#replay-btn:hover{ background: var(--pink-dark); color: #fff; }
+
+/* ---------- 9. Shared UI ---------- */
+#mute-btn{
+  position: absolute;
+  top: 14px; right: 14px;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .85);
+  border: 1.5px solid #f0c9d4;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  z-index: 20;
+  transition: transform .15s ease;
+}
+#mute-btn:active{ transform: scale(.9); }
+
+.fade-black{
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
+  z-index: 30;
+}
+.fade-black.on{ opacity: 1; }
+
+/* ---------- 10. Extra responsive polish ---------- */
+@media (max-height: 420px) and (orientation: landscape){
+  #dialogue-box{ min-height: 64px; padding: 10px 14px; }
+  #dialogue-text{ min-height: 30px; }
+}
